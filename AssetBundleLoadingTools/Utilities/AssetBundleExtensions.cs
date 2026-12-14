@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using AssetBundleLoadingTools.Core;
+using System.IO;
 using System.Threading.Tasks;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -11,14 +12,42 @@ namespace AssetBundleLoadingTools.Utilities
     public static class AssetBundleExtensions
     {
         /// <summary>
-        /// Asynchronously loads an AssetBundle from a file on disk.
+        /// Loads an AssetBundle from a file on disk. Shaders from old Unity versions are converted first to work in the current game.
+        /// </summary>
+        /// <param name="path">Path of the file on disk.</param>
+        /// <returns>The AssetBundle, or null if it couldn't be loaded.</returns>
+        public static AssetBundle? LoadFromFile(string path)
+        {
+            if (!LegacyBundles.IsLegacy(path)) return AssetBundle.LoadFromFile(path);
+
+            LegacyBundles.Replacement replacement = LegacyBundles.Convert(path);
+
+            return replacement.Data != null ? AssetBundle.LoadFromMemory(replacement.Data) : AssetBundle.LoadFromFile(replacement.Path ?? path);
+        }
+
+        /// <summary>
+        /// Starts loading an AssetBundle from a file on disk. Shaders from old Unity versions are converted first to work in the current game.
+        /// </summary>
+        /// <param name="path">Path of the file on disk.</param>
+        /// <returns>The task object representing the conversion, with the request of the loading that started after it.</returns>
+        public static async Task<AssetBundleCreateRequest> StartLoadFromFileAsync(string path)
+        {
+            if (!LegacyBundles.IsLegacy(path)) return AssetBundle.LoadFromFileAsync(path);
+
+            LegacyBundles.Replacement replacement = await LegacyBundles.ConvertAsync(path);
+
+            return replacement.Data != null ? AssetBundle.LoadFromMemoryAsync(replacement.Data) : AssetBundle.LoadFromFileAsync(replacement.Path ?? path);
+        }
+
+        /// <summary>
+        /// Asynchronously loads an AssetBundle from a file on disk. Shaders from old Unity versions are converted first to work in the current game.
         /// </summary>
         /// <param name="path">Path of the file on disk.</param>
         /// <returns>The task object representing the asynchronous operation.</returns>
         public static async Task<AssetBundle?> LoadFromFileAsync(string path)
         {
             TaskCompletionSource<AssetBundle> taskCompletionSource = new();
-            var bundleRequest = AssetBundle.LoadFromFileAsync(path);
+            var bundleRequest = await StartLoadFromFileAsync(path);
             bundleRequest.completed += delegate 
             { 
                 taskCompletionSource.SetResult(bundleRequest.assetBundle); 
@@ -28,14 +57,15 @@ namespace AssetBundleLoadingTools.Utilities
         }
 
         /// <summary>
-        /// Asynchronously create an AssetBundle from a memory region.
+        /// Asynchronously create an AssetBundle from a memory region. Shaders from old Unity versions are converted first to work in the current game.
         /// </summary>
         /// <param name="binary">Array of bytes with the AssetBundle data.</param>
         /// <returns>The task object representing the asynchronous operation.</returns>
         public static async Task<AssetBundle?> LoadFromMemoryAsync(byte[] binary)
         {
             TaskCompletionSource<AssetBundle> taskCompletionSource = new();
-            var bundleRequest = AssetBundle.LoadFromMemoryAsync(binary);
+            LegacyBundles.Replacement replacement = LegacyBundles.IsLegacy(binary) ? await LegacyBundles.ConvertAsync(binary) : default;
+            var bundleRequest = replacement.Path != null ? AssetBundle.LoadFromFileAsync(replacement.Path) : AssetBundle.LoadFromMemoryAsync(replacement.Data ?? binary);
             bundleRequest.completed += delegate
             {
                 taskCompletionSource.SetResult(bundleRequest.assetBundle);

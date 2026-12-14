@@ -99,6 +99,12 @@ namespace AssetBundleLoadingTools.Core
 
                 renderer.sharedMaterials = result.ToArray();
             }
+            foreach (var material in renderers.SelectMany(r => r.sharedMaterials).Where(m => m != null && m.shader != null).Distinct())
+            {
+                ShaderInspector.KeepsShader(material);
+                needsOpaqueTexture |= ModelShaderRepair.UseOpaqueTexture(material);
+            }
+
             missing = missing.Distinct().ToList();
             return new ShaderReplacementInfo(missing.Count == 0, missing, needsOpaqueTexture);
         }

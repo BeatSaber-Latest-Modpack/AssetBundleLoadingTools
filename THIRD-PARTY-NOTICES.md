@@ -24,6 +24,12 @@ URP). They are available under the GNU Lesser General Public License version 3:
 `BeatSaber/Uber` is a port of `BS_Uber.unitypackage` from https://github.com/Ikeiwa/BeatSaber-shaders, Copyright (c) 2020 Ikeiwa. It's based on
 Unity's built-in shaders, Copyright (c) 2016 Unity Technologies (MIT), like some of the shaders in `BeatSaber`.
 
+## AssetsTools.NET (MIT)
+
+`AssetsTools.NET.dll` is from https://github.com/nesrak1/AssetsTools.NET, Copyright (c) 2020 nesrak1.
+
 ---
 
 The text of the MIT license is in `LICENSE.txt`; for the work above, it applies with the copyright notices given here.
+
+Shaders converted on the player's computer are part of the files they came from, and belong to the authors of those. Don't share the cache.

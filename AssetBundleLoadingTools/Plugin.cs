@@ -5,6 +5,7 @@ using HarmonyLib;
 using IPA;
 using IPA.Config.Stores;
 using SiraUtil.Zenject;
+using UnityEngine;
 using IPALogger = IPA.Logging.Logger;
 
 namespace AssetBundleLoadingTools
@@ -37,6 +38,9 @@ namespace AssetBundleLoadingTools
         public void OnApplicationStart()
         {
             harmony.PatchAll();
+
+            // Converted shaders still scale and move screen coordinates for the old single pass stereo, with both eyes in one texture
+            Shader.SetGlobalVectorArray("unity_StereoScaleOffset", new[] { new Vector4(1f, 1f, 0f, 0f), new Vector4(1f, 1f, 0f, 0f) });
         }
 
         [OnExit]

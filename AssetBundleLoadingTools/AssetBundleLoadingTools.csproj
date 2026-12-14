@@ -34,7 +34,7 @@
     <Reference Include="Rendering" Publicize="True" />
     <Reference Include="SiraUtil" />
     <Reference Include="Unity.RenderPipelines.Core.Runtime" />
-    <Reference Include="Unity.RenderPipelines.Universal.Runtime" />
+    <Reference Include="Unity.RenderPipelines.Universal.Runtime" Publicize="True" />
     <Reference Include="Unity.TextMeshPro" />
     <Reference Include="Unity.XR.Management" />
     <Reference Include="Unity.XR.OpenXR" Publicize="True" />
@@ -55,8 +55,13 @@
     <EmbeddedResource Include="Resources\shaders" />
     <EmbeddedResource Include="..\THIRD-PARTY-NOTICES.md" LogicalName="AssetBundleLoadingTools.THIRD-PARTY-NOTICES.md" />
   </ItemGroup>
+
+  <ItemGroup>
+    <ArtifactFiles Include="$(PkgAssetsTools_NET)\lib\netstandard2.0\AssetsTools.NET.dll" DestinationFolder="Libs" />
+  </ItemGroup>
     
   <ItemGroup>
+    <PackageReference Include="AssetsTools.NET" Version="3.0.6" GeneratePathProperty="true" />
     <PackageReference Include="BSIPA.AssemblyPublicizer.MSBuild" Version="0.5.2">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

@@ -6,7 +6,8 @@ using UnityEngine.Rendering;
 namespace AssetBundleLoadingTools.Core
 {
     /// <summary>
-    /// Repairs for <see cref="ShaderRepairTarget.Model"/>. Materials using a known shader get its Unity 6 rebuild (matched by name,
+    /// Repairs for <see cref="ShaderRepairTarget.Model"/>. Shaders that were converted when the bundle was loaded (see
+    /// <see cref="LegacyBundles"/>) are kept. Other materials using a known shader get its Unity 6 rebuild (matched by name,
     /// properties carry over by name), GrabPass shaders get a version sampling the URP Opaque Texture, and anything else URP
     /// can't draw gets a simple stand-in.
     /// </summary>
@@ -60,6 +61,14 @@ namespace AssetBundleLoadingTools.Core
             {
                 Shader? shader = material.shader;
                 string shaderName = shader != null ? shader.name : string.Empty;
+
+                if (ShaderInspector.KeepsShader(material))
+                {
+                    if (options.DisableUnmaskedGlow) DisableUnmaskedGlow(material);
+                    needsOpaqueTexture |= UseOpaqueTexture(material);
+                    continue;
+                }
+
                 bool hasGrabPass = ShaderInspector.HasGrabPass(material);
                 Texture? normalMap = material.HasProperty(BumpMapId) ? material.GetTexture(BumpMapId) : null;
                 Shader? replacement = (GrabPassReplacements.TryGetValue(shaderName, out string replacementName) ? ReplacementShaders.Find(replacementName) : null)
@@ -124,6 +133,19 @@ namespace AssetBundleLoadingTools.Core
         {
             string shaderName = material.shader.name;
             return ShadersUsingOpaqueTexture.Contains(shaderName) || (shaderName == UberShaderName && material.IsKeywordEnabled(UberGrabPassKeyword));
+        }
+
+        /// <summary>
+        /// Makes sure that a material with a converted shader is drawn after the Opaque Texture was copied, if it reads that.
+        /// </summary>
+        /// <returns>Whether it does.</returns>
+        public static bool UseOpaqueTexture(Material material)
+        {
+            if (!ShaderInspector.ReadsOpaqueTexture(material)) return false;
+
+            if (material.renderQueue <= (int)RenderQueue.GeometryLast) material.renderQueue = (int)RenderQueue.GeometryLast + 1;
+
+            return true;
         }
 
         /// <summary>

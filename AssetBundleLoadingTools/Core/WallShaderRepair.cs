@@ -55,6 +55,11 @@ namespace AssetBundleLoadingTools.Core
             foreach (var material in materials)
             {
                 if (material.shader == null) continue;
+                if (ShaderInspector.KeepsShader(material))
+                {
+                    needsOpaqueTexture |= ModelShaderRepair.UseOpaqueTexture(material);
+                    continue;
+                }
                 Repair(material, options.Name ?? "Wall", missing);
                 ModelShaderRepair.SetLighting(material, options);
                 needsOpaqueTexture |= material.shader.name is PixelateShader or RefractionShader or BlurShader || ModelShaderRepair.SamplesOpaqueTexture(material);
