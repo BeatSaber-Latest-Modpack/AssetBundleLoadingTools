@@ -133,6 +133,17 @@ namespace AssetBundleLoadingTools.Utilities
         }
 
         /// <summary>
+        /// Draws the ForwardBase and Vertex passes of the object's current renderers, which URP never runs, with a fixed light. This shows
+        /// old shaders as they were, but they only appear in one eye if they were built without single pass instanced support.
+        /// </summary>
+        /// <param name="gameObject">The spawned object. Objects instantiated from it keep the setting.</param>
+        public static void EnableLegacyPasses(GameObject gameObject)
+        {
+            MainThreadCheck();
+            LegacyPassRenderer.EnableFor(gameObject);
+        }
+
+        /// <summary>
         /// Gets one of the shaders used as replacements, by name.
         /// </summary>
         /// <param name="name">The name of the shader.</param>

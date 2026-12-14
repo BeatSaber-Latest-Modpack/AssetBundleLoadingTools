@@ -133,6 +133,9 @@ var info = await ShaderRepair.FixShadersOnGameObjectAsync(prefab, new ShaderRepa
 // When the object is shown:
 var saber = Object.Instantiate(prefab);
 if (info.NeedsOpaqueTexture) ShaderRepair.EnsureOpaqueTexture();
+
+// Old saber shaders that weren't replaced only have passes URP never runs. This draws them.
+ShaderRepair.EnableLegacyPasses(saber);
 ```
 
 # TODO:

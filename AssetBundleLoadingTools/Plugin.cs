@@ -1,4 +1,5 @@
 ﻿using AssetBundleLoadingTools.Config;
+using AssetBundleLoadingTools.Core;
 using AssetBundleLoadingTools.Installers;
 using HarmonyLib;
 using IPA;
@@ -42,6 +43,7 @@ namespace AssetBundleLoadingTools
         public void OnApplicationQuit()
         {
             harmony.UnpatchSelf();
+            LegacyPassRenderer.Disable();
         }
     }
 }

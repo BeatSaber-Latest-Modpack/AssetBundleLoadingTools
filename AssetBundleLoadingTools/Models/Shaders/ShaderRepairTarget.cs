@@ -17,7 +17,8 @@ namespace AssetBundleLoadingTools.Models.Shaders
 
         /// <summary>
         /// Sabers: only shaders with a GrabPass are replaced, by new materials assigned to the renderers. Other old shaders are
-        /// left alone. Can only be used on a GameObject.
+        /// left alone, to be drawn as they are after calling <see cref="Utilities.ShaderRepair.EnableLegacyPasses"/> on the spawned object.
+        /// Can only be used on a GameObject.
         /// </summary>
         Saber,
     }
