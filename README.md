@@ -6,9 +6,11 @@ A Beat Saber library that adds utilities to alleviate various problems caused by
 - A toggle to switch between Single Pass Instanced (SPI) and Multi-Pass XR rendering.
 - Utilities to help load asset bundles using [C#'s task-based asynchronous pattern (`async`/`await`)](https://learn.microsoft.com/en-us/dotnet/standard/asynchronous-programming-patterns/task-based-asynchronous-pattern-tap).
 
+- Shader repair for models made for older versions of the game. Their shaders were built for the built-in render pipeline, so in the current game they are invisible, log `GrabPass` errors or only draw in one eye. Known shaders are swapped for copies rebuilt with the game's Unity version, and the rest get a simple stand-in.
+
 # Usage
-> [!IMPORTANT]
-> The public `ShaderRepair` API is retained for downstream compatibility after the transition from BiRP to URP. The current implementation does not replace shaders; until a URP-compatible solution is implemented, `AllShadersReplaced` is `false` and `MissingShaderNames` contains the names of the shaders encountered.
+> [!NOTE]
+> Replacement shaders are matched by name and come from the bundle built from the [ShaderBundle](ShaderBundle) Unity project. See its README to add or change one.
 
 ### Example Usage
 ```csharp
@@ -21,8 +23,8 @@ var replacementInfo = await ShaderRepair.FixShadersOnGameObjectAsync(gameObject)
 // Handle replacement information
 if (!replacementInfo.AllShadersReplaced)
 {
-    // No URP-compatible shader replacement is implemented yet.
-    // MissingShaderNames contains the shader names that could not be replaced.
+    // MissingShaderNames contains the shaders that can't be drawn and have no proper replacement.
+    // Their materials use a simple stand-in where possible.
 }
 ```
 
@@ -107,6 +109,34 @@ ShaderRepair.FixShadersOnMaterials(materials);
 ShaderRepair.FixShaderOnMaterial(material);
 ```
 
+`ShaderRepairOptions` says what kind of object is being repaired and how:
+
+| Option | Default | Use |
+| --- | --- | --- |
+| `Target` | `Model` | `Model` for avatars, platforms, notes and other objects. `Wall` adds replacements for common wall effects and keeps unknown transparent walls see-through. `Saber` only replaces shaders that use `GrabPass`, and needs a `GameObject`. |
+| `Name` | GameObject name | The name used in the log. |
+| `EnableOpaqueTexture` | `true` | Turns on the URP Opaque Texture right away when a replacement samples what's behind it. This costs a screen copy per frame. |
+| `DisableUnmaskedGlow` | `false` | Turns off glow on textured materials that have no glow map, which would otherwise be fully white. |
+| `GammaLighting` | `false` | Lights `BeatSaber/Uber` and `BeatSaber/Standard` like objects built in a gamma color space project. Most platforms, walls, notes and sabers were, while avatars mostly used linear. |
+
+```csharp
+using AssetBundleLoadingTools.Models.Shaders;
+using AssetBundleLoadingTools.Utilities;
+
+// When loading many objects that may never be shown, turn the Opaque Texture on later.
+var info = await ShaderRepair.FixShadersOnGameObjectAsync(prefab, new ShaderRepairOptions
+{
+    Target = ShaderRepairTarget.Saber,
+    EnableOpaqueTexture = false,
+});
+
+// When the object is shown:
+var saber = Object.Instantiate(prefab);
+if (info.NeedsOpaqueTexture) ShaderRepair.EnsureOpaqueTexture();
+```
+
 # TODO:
 - Reformat project so only the absolute necessities (some public APIs in Utilities) are static (maybe use DI too).
-- Implement URP-compatible shader fixing and/or replacement.
+
+# License
+MIT, see [LICENSE.txt](LICENSE.txt). Some of the replacement shaders have a different license (LGPL-3.0), see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
