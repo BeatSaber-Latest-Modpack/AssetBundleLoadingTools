@@ -199,14 +199,20 @@ namespace AssetBundleLoadingTools.Utilities
         {
             options = WithName(options, options.Name ?? gameObject.name);
 
-            return options.Target == ShaderRepairTarget.Saber
+            ShaderReplacementInfo info = options.Target == ShaderRepairTarget.Saber
                 ? Finish(SaberShaderRepair.Repair(gameObject, options), options)
                 : Repair(GetMaterialsFromGameObjectRenderers(gameObject), options);
+
+            DrawOrder.LimitQueues(GetMaterialsFromGameObjectRenderers(gameObject));
+            DrawOrder.RestoreOrder(gameObject);
+
+            return info;
         }
 
         private static ShaderReplacementInfo Repair(IEnumerable<Material> materials, ShaderRepairOptions options)
         {
             List<Material> distinctMaterials = materials.Where(m => m != null).Distinct().ToList();
+            DrawOrder.LimitQueues(distinctMaterials);
 
             return options.Target switch
             {
