@@ -1,0 +1,16 @@
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/obj/
+/Build/
+*.csproj
+*.sln
+*.slnx
+.vsconfig
+build.log
+
+# The root .gitignore is for Visual Studio: it ignores .meta files and NuGet's packages folder, which Unity needs
+!*.meta
+!/Packages/manifest.json
+!/Packages/packages-lock.json
