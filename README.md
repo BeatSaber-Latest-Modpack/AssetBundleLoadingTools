@@ -9,6 +9,7 @@ A Beat Saber library that adds utilities to alleviate various problems caused by
 - Shader conversion and repair for models made for older versions of the game. Their shaders were built for the built-in render pipeline, so in the current game they are invisible, log `GrabPass` errors or only draw in one eye.
   - Bundles loaded with `AssetBundleExtensions` have their shaders converted first: the compiled code is edited to draw in both eyes with Single Pass Instanced, and to use URP's Opaque Texture instead of `GrabPass`. They keep their original look. This only happens on the player's computer, where bundles that are large or take long are kept in `UserData/AssetBundleLoadingTools/Cache` (at most 4 GB, it can be deleted at any time).
   - Shaders that can't be converted are handled by `ShaderRepair`: known ones are swapped for copies rebuilt with the game's Unity version, and the rest get a simple stand-in.
+- `AssetCleanup` unloads the textures and meshes of assets that were destroyed after `AssetBundle.Unload(false)`, which the game only does when the scene changes. Dispose the result of `AssetCleanup.BeginLoadAsync()` once an asset is loaded, and call `AssetCleanup.Schedule()` after destroying one.
 
 # Usage
 > [!NOTE]
