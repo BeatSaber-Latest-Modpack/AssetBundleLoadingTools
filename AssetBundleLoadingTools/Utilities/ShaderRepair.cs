@@ -129,6 +129,8 @@ namespace AssetBundleLoadingTools.Utilities
             if (urp.supportsCameraOpaqueTexture) return;
 
             urp.supportsCameraOpaqueTexture = true;
+            // Like GrabPass. The game's setting is for half the resolution, which is visible on glass and distortion
+            urp.m_OpaqueDownsampling = Downsampling.None;
             Plugin.Log.Info("Enabled the URP Opaque Texture");
         }
 
